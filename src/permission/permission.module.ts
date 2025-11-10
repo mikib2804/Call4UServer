@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { PermissionController } from './permission.controller';
+import { PermissionsController } from './permission.controller';
 
 @Module({
-  controllers: [PermissionController],
+  controllers: [PermissionsController],
 })
 export class PermissionModule {}

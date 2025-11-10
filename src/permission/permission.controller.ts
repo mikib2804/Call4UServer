@@ -1,23 +1,26 @@
 import { Controller, Get, Query, Param } from '@nestjs/common';
+import { db } from 'src/db';
 
-@Controller('users')
-export class PermissionController {
-  // Example 1: simple GET request
+@Controller('permissions')
+export class PermissionsController {
   @Get()
-  getAllUsers() {
-    return { message: 'Here are all users' };
+  getAll() {
+    return db.permissions.findMany();
   }
 
-  // Example 2: GET request with a route param
-  @Get(':id')
-  getUserById(@Param('id') id: string) {
-    return { message: `User with ID ${id}` };
-  }
-
-  // Example 3: GET request with query params
-  // Example: /users/search?name=Michael
   @Get('search')
-  searchUser(@Query('name') name: string) {
-    return { message: `Searching for user with name: ${name}` };
+  search(@Query('name') name: string) {
+    return db.permissions.findMany({
+      where: {
+        full_name: { contains: name, mode: 'insensitive' },
+      },
+    });
+  }
+
+  @Get('userByID/:id')
+  getById(@Param('id') id: string) {
+    return db.permissions.findFirst({
+      where: { id: Number(id) },
+    });
   }
 }

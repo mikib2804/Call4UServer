@@ -1,6 +1,5 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -13,4 +12,117 @@ model permissions {
   full_name  String    @db.VarChar(255)
   phone      String    @unique @db.VarChar(20)
   created_at DateTime? @default(now()) @db.Timestamp(6)
+}
+
+model Users {
+  user_id       Int       @id @default(autoincrement())
+  full_name     String?
+  email         String?   @unique
+  phone         String?
+  password_hash String?
+  last_login    DateTime?
+  created_at    DateTime?
+  is_active     Boolean?
+  Events        Events[]
+}
+
+model EventTypes {
+  event_type_id Int      @id @default(autoincrement())
+  name          String?
+  Events        Events[]
+}
+
+model Events {
+  event_id         Int               @id @default(autoincrement())
+  user_id          Int?
+  event_type_id    Int?
+  event_date       DateTime?
+  event_time       DateTime?
+  hall_name        String?
+  hall_address     String?
+  hall_nav_link    String?
+  show_hebrew_date Boolean?
+  main_color       String?
+  image_url        String?
+  has_parents      Boolean?
+  num_parent_pairs Int?
+  created_at       DateTime?
+  EventTypes       EventTypes?       @relation(fields: [event_type_id], references: [event_type_id])
+  Users            Users?            @relation(fields: [user_id], references: [user_id])
+  Guests           Guests[]
+  MessageProfiles  MessageProfiles[]
+  Parents          Parents[]
+}
+
+model Parents {
+  parent_id      Int     @id @default(autoincrement())
+  event_id       Int?
+  full_name_json String?
+  side           String?
+  Events         Events? @relation(fields: [event_id], references: [event_id])
+}
+
+model Guests {
+  guest_id         Int             @id @default(autoincrement())
+  event_id         Int?
+  full_name        String?
+  relation         String?
+  phone            String?
+  estimated_guests Int?
+  actual_guests    Int?
+  response_status  String?
+  custom_message   String?
+  unique_link      String?
+  created_at       DateTime?
+  last_updated     DateTime?
+  GuestMessages    GuestMessages[]
+  Events           Events?         @relation(fields: [event_id], references: [event_id])
+}
+
+model MessageProfiles {
+  profile_id     Int             @id @default(autoincrement())
+  event_id       Int?
+  channel        String?
+  total_messages Int?
+  interval_days  Int?
+  created_at     DateTime?
+  GuestMessages  GuestMessages[]
+  Events         Events?         @relation(fields: [event_id], references: [event_id])
+}
+
+model GuestMessages {
+  message_id          Int              @id @default(autoincrement())
+  guest_id            Int?
+  profile_id          Int?
+  send_time           DateTime?
+  channel             String?
+  status              String?
+  response            String?
+  stop_sending        Boolean?
+  created_at          DateTime?
+  messages_sent_count Int?
+  next_send_time      DateTime?
+  last_channel_used   String?
+  Guests              Guests?          @relation(fields: [guest_id], references: [guest_id])
+  MessageProfiles     MessageProfiles? @relation(fields: [profile_id], references: [profile_id])
+}
+
+model Roles {
+  role_id          Int         @id @default(autoincrement())
+  role_name        String?
+  permissions_json String?
+  Employees        Employees[]
+}
+
+model Employees {
+  employee_id   Int       @id @default(autoincrement())
+  full_name     String?
+  email         String?
+  phone         String?
+  birth_date    DateTime?
+  password_hash String?
+  role_id       Int?
+  last_login    DateTime?
+  is_active     Boolean?
+  Roles         Roles?    @relation(fields: [role_id], references: [role_id])
 }
