@@ -1,26 +1,45 @@
-import { Controller, Get, Query, Param } from '@nestjs/common';
-import { db } from 'src/db';
+import {
+  Controller,
+  Get,
+  Query,
+  Param,
+  Post,
+  Patch,
+  Body,
+} from '@nestjs/common';
+import { PermissionsService } from './permissions.service';
 
 @Controller('permissions')
 export class PermissionsController {
+  constructor(private readonly service: PermissionsService) {}
+
   @Get()
   getAll() {
-    return db.permissions.findMany();
+    return this.service.getAll();
   }
 
   @Get('search')
   search(@Query('name') name: string) {
-    return db.permissions.findMany({
-      where: {
-        full_name: { contains: name, mode: 'insensitive' },
-      },
-    });
+    return this.service.search(name);
   }
 
-  @Get('userByID/:id')
+  @Get(':id')
   getById(@Param('id') id: string) {
-    return db.permissions.findFirst({
-      where: { id: Number(id) },
-    });
+    return this.service.getById(Number(id));
+  }
+
+  @Post('addPermission')
+  create(@Body() body: { full_name: string; phone: string }) {
+    console.log(body);
+
+    return this.service.create(body);
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id') id: string,
+    @Body() body: Partial<{ full_name: string; phone: string }>,
+  ) {
+    return this.service.update(Number(id), body);
   }
 }
