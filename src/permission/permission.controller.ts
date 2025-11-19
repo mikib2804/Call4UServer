@@ -29,7 +29,15 @@ export class PermissionsController {
   }
 
   @Post('addPermission')
-  create(@Body() body: { full_name: string; phone: string }) {
+  create(
+    @Body()
+    body: {
+      full_name: string;
+      phone: string;
+      email: string;
+      password: string;
+    },
+  ) {
     console.log(body);
 
     return this.service.create(body);
@@ -38,7 +46,13 @@ export class PermissionsController {
   @Patch(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<{ full_name: string; phone: string }>,
+    @Body()
+    body: Partial<{
+      full_name: string;
+      phone: string;
+      email: string;
+      password: string;
+    }>,
   ) {
     return this.service.update(Number(id), body);
   }

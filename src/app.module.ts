@@ -1,9 +1,13 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { PermissionsModule } from './permission/permission.module';
-// import { AppController } from './app.controller';
-// import { AppService } from './app.service';
 
 @Module({
-  imports: [PermissionsModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    PermissionsModule,
+  ],
 })
 export class AppModule {}

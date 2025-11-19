@@ -15,13 +15,26 @@ export class PermissionsService {
     });
   }
 
+  findByEmail(email: string) {
+    return db.permissions.findMany({
+      where: {
+        email: email,
+      },
+    });
+  }
+
   getById(id: number) {
     return db.permissions.findFirst({
       where: { id },
     });
   }
 
-  create(data: { full_name: string; phone: string }) {
+  create(data: {
+    full_name: string;
+    phone: string;
+    email: string;
+    password: string;
+  }) {
     return db.permissions.create({
       data,
     });

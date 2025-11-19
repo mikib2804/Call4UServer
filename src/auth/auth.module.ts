@@ -1,14 +1,19 @@
-// import { Module } from '@nestjs/common';
-// import { JwtModule } from '@nestjs/jwt';
-// import { AuthController } from './auth.controller';
-// import { AuthService } from './auth.service';
-// import { JwtStrategy } from './strategies/jwt.strategy';
-// import { RefreshJwtStrategy } from './strategies/refresh.strategy';
-// import { UsersModule } from '../users/users.module';
+import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { AuthService } from './auth.service';
+import { AuthController } from './auth.controller';
+import { UsersModule } from 'src/users/users.module';
+import { JwtStrategy } from './jwt.strategy';
 
-// @Module({
-//   imports: [UsersModule, JwtModule.register({})],
-//   controllers: [AuthController],
-//   providers: [AuthService, JwtStrategy, RefreshJwtStrategy],
-// })
-// export class AuthModule {}
+@Module({
+  imports: [
+    UsersModule,
+    JwtModule.register({
+      secret: 'SECRET123', // move to .env
+      signOptions: { expiresIn: '7d' },
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [AuthService, JwtStrategy],
+})
+export class AuthModule {}
