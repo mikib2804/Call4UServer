@@ -7,11 +7,11 @@ import {
   Patch,
   Body,
 } from '@nestjs/common';
-import { PermissionsService } from './permissions.service';
+import { UsersService } from './user.service';
 
-@Controller('permissions')
-export class PermissionsController {
-  constructor(private readonly service: PermissionsService) {}
+@Controller('users')
+export class UsersController {
+  constructor(private readonly service: UsersService) {}
 
   @Get()
   getAll() {
@@ -28,7 +28,7 @@ export class PermissionsController {
     return this.service.getById(Number(id));
   }
 
-  @Post('addPermission')
+  @Post('addNewUser')
   create(
     @Body()
     body: {
@@ -43,7 +43,7 @@ export class PermissionsController {
     return this.service.create(body);
   }
 
-  @Patch(':id')
+  @Patch('updateUser/:id')
   update(
     @Param('id') id: string,
     @Body()

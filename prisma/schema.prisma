@@ -7,76 +7,64 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model permissions {
-  id         Int       @id @default(autoincrement())
-  password   String    @db.VarChar(255)
-  email      String    @db.VarChar(255)
-  full_name  String    @db.VarChar(255)
-  phone      String    @unique @db.VarChar(20)
-  created_at DateTime? @default(now()) @db.Timestamp(6)
-}
-
 model Users {
-  user_id       Int       @id @default(autoincrement())
-  full_name     String?
-  email         String?   @unique
-  phone         String?
-  password_hash String?
-  last_login    DateTime?
-  created_at    DateTime?
-  is_active     Boolean?
-  Events        Events[]
+  user_id    Int       @id @default(autoincrement())
+  full_name  String?
+  email      String?   @unique
+  phone      String?
+  password   String?
+  last_login DateTime?
+  created_at DateTime? @default(now())
+  is_active  Boolean?
+  Events     Events[]
 }
 
 model EventTypes {
-  event_type_id Int      @id @default(autoincrement())
-  name          String?
-  Events        Events[]
+  event_type_id    Int      @id @default(autoincrement())
+  name             String?
+  first_time_name  String?
+  second_time_name String?
+  priority_entity  String?
+  Events           Events[]
 }
 
 model Events {
-  event_id         Int               @id @default(autoincrement())
-  user_id          Int?
-  event_type_id    Int?
-  event_date       DateTime?
-  event_time       DateTime?
-  hall_name        String?
-  hall_address     String?
-  hall_nav_link    String?
-  show_hebrew_date Boolean?
-  main_color       String?
-  image_url        String?
-  has_parents      Boolean?
-  num_parent_pairs Int?
-  created_at       DateTime?
-  EventTypes       EventTypes?       @relation(fields: [event_type_id], references: [event_type_id])
-  Users            Users?            @relation(fields: [user_id], references: [user_id])
-  Guests           Guests[]
-  MessageProfiles  MessageProfiles[]
-  Parents          Parents[]
-}
-
-model Parents {
-  parent_id      Int     @id @default(autoincrement())
-  event_id       Int?
-  full_name_json String?
-  side           String?
-  Events         Events? @relation(fields: [event_id], references: [event_id])
+  event_id             Int               @id @default(autoincrement())
+  user_id              Int?
+  event_type_id        Int?
+  event_date           DateTime?
+  gathering_time       DateTime?
+  hall_name            String?
+  hall_address         String?
+  hall_nav_link        String?
+  show_hebrew_date     Boolean?
+  main_color           String?
+  image_url            String?
+  has_entities         Boolean?
+  num_entity_pairss    Int?
+  created_at           DateTime?
+  full_name_invitation String?
+  starts_at            DateTime?
+  Entity               Entity?
+  EventTypes           EventTypes?       @relation(fields: [event_type_id], references: [event_type_id])
+  Users                Users?            @relation(fields: [user_id], references: [user_id])
+  Guests               Guests[]
+  MessageProfiles      MessageProfiles[]
 }
 
 model Guests {
   guest_id         Int             @id @default(autoincrement())
   event_id         Int?
-  full_name        String?
   relation         String?
   phone            String?
   estimated_guests Int?
   actual_guests    Int?
   response_status  String?
   custom_message   String?
-  unique_link      String?
   created_at       DateTime?
   last_updated     DateTime?
+  first_name       String?
+  last_name        String?
   GuestMessages    GuestMessages[]
   Events           Events?         @relation(fields: [event_id], references: [event_id])
 }
@@ -117,14 +105,22 @@ model Roles {
 }
 
 model Employees {
-  employee_id   Int       @id @default(autoincrement())
-  full_name     String?
-  email         String?
-  phone         String?
-  birth_date    DateTime?
-  password_hash String?
-  role_id       Int?
-  last_login    DateTime?
-  is_active     Boolean?
-  Roles         Roles?    @relation(fields: [role_id], references: [role_id])
+  employee_id Int       @id @default(autoincrement())
+  full_name   String?
+  email       String?
+  phone       String?
+  birth_date  DateTime?
+  password    String?
+  role_id     Int?
+  last_login  DateTime?
+  is_active   Boolean?
+  Roles       Roles?    @relation(fields: [role_id], references: [role_id])
+}
+
+model Entity {
+  entity_id      Int     @id(map: "Parents_pkey") @default(autoincrement())
+  event_id       Int?
+  entities_names String?
+  side           String?
+  Events         Events  @relation(fields: [entity_id], references: [event_id], onDelete: SetNull, map: "Entity_event_id_fkey")
 }
