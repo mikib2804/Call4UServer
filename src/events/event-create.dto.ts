@@ -15,3 +15,8 @@ export class CreateEventDto {
   num_entity_pairss?: number;
   full_name_invitation?: string;
 }
+export class CreateEntityDto {
+  event_id?: number;
+  entities_names?: string;
+  side?: string;
+}

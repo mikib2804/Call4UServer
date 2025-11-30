@@ -1,61 +1,127 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { db } from 'src/db';
-import { CreateEventDto } from './event-create.dto';
+import { CreateEntityDto, CreateEventDto } from './event-create.dto';
 
 @Injectable()
 export class EventsService {
-  getAll() {
-    return db.events.findMany({
-      include: {
-        Entity: true,
-        EventTypes: true,
-        Users: true,
-        Guests: true,
-        MessageProfiles: true,
-      },
-    });
-  }
-
-  getById(id: number) {
-    return db.events.findUnique({
-      where: { event_id: id },
-      include: {
-        Entity: true,
-        EventTypes: true,
-        Users: true,
-        Guests: true,
-        MessageProfiles: true,
-      },
-    });
-  }
-
-  search(fullName: string) {
-    return db.events.findMany({
-      where: {
-        full_name_invitation: {
-          contains: fullName,
-          mode: 'insensitive',
+  async getAll() {
+    try {
+      return await db.events.findMany({
+        include: {
+          Entity: true,
+          EventTypes: true,
+          Users: true,
+          Guests: true,
+          MessageProfiles: true,
         },
-      },
-    });
+      });
+    } catch (err) {
+      throw new InternalServerErrorException(err.message);
+    }
   }
 
-  create(data: CreateEventDto) {
-    return db.events.create({
-      data,
-    });
+  async getAllEventsType() {
+    try {
+      return await db.eventTypes.findMany();
+    } catch (err) {
+      throw new InternalServerErrorException(err.message);
+    }
   }
 
-  update(id: number, data: Partial<CreateEventDto>) {
-    return db.events.update({
-      where: { event_id: id },
-      data,
-    });
+  async getById(id: number) {
+    try {
+      const event = await db.events.findUnique({
+        where: { event_id: id },
+        include: {
+          Entity: true,
+          EventTypes: true,
+          Users: true,
+          Guests: true,
+          MessageProfiles: true,
+        },
+      });
+
+      if (!event) throw new NotFoundException(`Event ID ${id} not found`);
+
+      return event;
+    } catch (err) {
+      throw new InternalServerErrorException(err.message);
+    }
   }
 
-  delete(id: number) {
-    return db.events.delete({
-      where: { event_id: id },
-    });
+  async search(fullName: string) {
+    try {
+      return await db.events.findMany({
+        where: {
+          full_name_invitation: {
+            contains: fullName,
+            mode: 'insensitive',
+          },
+        },
+      });
+    } catch (err) {
+      throw new InternalServerErrorException(err.message);
+    }
+  }
+
+  async create(data: CreateEventDto, entityInfo: CreateEntityDto) {
+    try {
+      const newEvent = await db.events.create({ data });
+      if (!newEvent.event_id || !newEvent.has_entities) {
+        return newEvent;
+      }
+      try {
+        const createdEntity = await db.entity.create({
+          data: {
+            event_id: newEvent.event_id,
+            entities_names: entityInfo.entities_names,
+            side: entityInfo.side,
+          },
+        });
+
+        return { ...newEvent, entity: createdEntity };
+      } catch (err: any) {
+        if (err.code === 'P2003') {
+          throw new BadRequestException(
+            `Foreign key failed: event_id ${newEvent.event_id} does not exist`,
+          );
+        }
+        throw err;
+      }
+    } catch (err) {
+      throw new InternalServerErrorException(err.message);
+    }
+  }
+
+  async update(id: number, data: Partial<CreateEventDto>) {
+    try {
+      return await db.events.update({
+        where: { event_id: id },
+        data,
+      });
+    } catch (err: any) {
+      if (err.code === 'P2025') {
+        throw new NotFoundException(`Event ID ${id} not found`);
+      }
+      throw new InternalServerErrorException(err.message);
+    }
+  }
+
+  async delete(id: number) {
+    try {
+      return await db.events.delete({
+        where: { event_id: id },
+      });
+    } catch (err: any) {
+      if (err.code === 'P2025') {
+        throw new NotFoundException(`Event ID ${id} not found`);
+      }
+      throw new InternalServerErrorException(err.message);
+    }
   }
 }

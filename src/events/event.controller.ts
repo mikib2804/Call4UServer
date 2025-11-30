@@ -8,7 +8,7 @@ import {
   Body,
 } from '@nestjs/common';
 import { EventsService } from './event.service';
-import { CreateEventDto } from './event-create.dto';
+import { CreateEntityDto, CreateEventDto } from './event-create.dto';
 
 @Controller('events')
 export class EventController {
@@ -22,6 +22,10 @@ export class EventController {
   search(@Query('name') name: string) {
     return this.service.search(name);
   }
+  @Get('getTypes')
+  getAllEventsType() {
+    return this.service.getAllEventsType();
+  }
 
   @Get(':id')
   getById(@Param('id') id: string) {
@@ -29,11 +33,8 @@ export class EventController {
   }
 
   @Post('create')
-  create(
-    @Body()
-    body: CreateEventDto,
-  ) {
-    return this.service.create(body);
+  create(@Body() body: { event: CreateEventDto; entity: CreateEntityDto }) {
+    return this.service.create(body.event, body.entity);
   }
 
   @Patch('update/:id')
