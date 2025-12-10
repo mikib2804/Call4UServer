@@ -45,7 +45,7 @@ model Events {
   created_at           DateTime?
   full_name_invitation String?
   starts_at            DateTime?
-  Entity               Entity?
+  Entity               Entity[]
   EventTypes           EventTypes?       @relation(fields: [event_type_id], references: [event_type_id])
   Users                Users?            @relation(fields: [user_id], references: [user_id])
   Guests               Guests[]
@@ -53,20 +53,20 @@ model Events {
 }
 
 model Guests {
-  guest_id         Int             @id @default(autoincrement())
-  event_id         Int?
-  relation         String?
-  phone            String?
-  estimated_guests Int?
-  actual_guests    Int?
-  response_status  String?
-  custom_message   String?
-  created_at       DateTime?
-  last_updated     DateTime?
-  first_name       String?
-  last_name        String?
-  GuestMessages    GuestMessages[]
-  Events           Events?         @relation(fields: [event_id], references: [event_id])
+  guest_id           Int             @id @default(autoincrement())
+  event_id           Int?
+  relation           String?
+  phone              String?
+  estimated_guests   Int?
+  actual_guests      Int?
+  custom_message     String?
+  created_at         DateTime?
+  last_updated       DateTime?
+  first_name         String?
+  last_name          String?
+  response_status_id Int?            @default(4)
+  GuestMessages      GuestMessages[]
+  Events             Events?         @relation(fields: [event_id], references: [event_id])
 }
 
 model MessageProfiles {
@@ -118,9 +118,14 @@ model Employees {
 }
 
 model Entity {
-  entity_id      Int     @id(map: "Parents_pkey") @default(autoincrement())
+  entity_id      Int     @id @default(autoincrement())
   event_id       Int?
   entities_names String?
   side           String?
-  Events         Events  @relation(fields: [entity_id], references: [event_id], onDelete: SetNull, map: "Entity_event_id_fkey")
+  Events         Events? @relation(fields: [event_id], references: [event_id])
+}
+
+model responseTypes {
+  id       Int     @id @default(autoincrement())
+  typeName String? @db.VarChar(255)
 }
