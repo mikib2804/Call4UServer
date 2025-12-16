@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { db } from 'src/db';
 import * as bcrypt from 'bcrypt';
+import { CreateGuestDto } from './create-guest.dto';
+import { UpdateGuestDto } from './update-guest.dto';
 
 @Injectable()
 export class GuestsService {
-  getAll() {
-    return db.guests.findMany();
+  getAllByEvent(id: number) {
+    return db.guests.findMany({ where: { event_id: id } });
   }
 
   search(name: string) {
@@ -35,53 +37,75 @@ export class GuestsService {
     });
   }
 
-  findByEmail(email: string) {
+  findGuestByPhone(phone: string) {
     return db.employees.findFirst({
       where: {
-        email: email,
+        phone: phone,
       },
     });
   }
 
-  getById(id: number) {
-    return db.employees.findFirst({
-      where: { employee_id: id },
+  geGuestById(id: number) {
+    return db.guests.findFirst({
+      where: { guest_id: id },
     });
   }
 
-  async create(data: {
-    full_name: string;
-    phone: string;
-    email: string;
-    password: string;
-  }) {
-    const hashed = await bcrypt.hash(data.password, 10);
-    return db.employees.create({
+  countGuestsByType(eventId: number, type: number) {
+    const countField =
+      type === 4 || type === 3
+        ? { estimated_guests: { gt: 0 } }
+        : { actual_guests: { gt: 0 } };
+    return db.guests.count({
+      where: {
+        event_id: eventId,
+        response_status_id: type,
+        ...countField,
+      },
+    });
+  }
+  async countTotalGuests(eventId: number) {
+    const guests = await db.guests.findMany({
+      where: { event_id: eventId },
+      select: {
+        estimated_guests: true,
+        actual_guests: true,
+      },
+    });
+    let total = 0;
+    for (const g of guests) {
+      const est = g.estimated_guests ?? 0;
+      const act = g.actual_guests ?? 0;
+      const value = est > act ? act : est;
+      total += value;
+    }
+    return total;
+  }
+
+  async create(dto: CreateGuestDto) {
+    return db.guests.create({
       data: {
-        email: data.email,
-        phone: data.phone,
-        password: hashed,
-        full_name: data.full_name,
+        event_id: dto.event_id,
+        relation: dto.relation,
+        phone: dto.phone,
+        estimated_guests: dto.estimated_guests,
+        actual_guests: dto.actual_guests,
+        custom_message: dto.custom_message,
+        first_name: dto.first_name,
+        last_name: dto.last_name,
+        response_status_id: dto.response_status_id ?? 4,
+        created_at: new Date(),
+        last_updated: new Date(),
       },
     });
   }
 
-  update(
-    id: number,
-    data: Partial<{
-      full_name: string;
-      phone: string;
-      password: string;
-      email: string;
-    }>,
-  ) {
-    return db.employees.update({
-      where: { employee_id: id },
+  async update(id: number, dto: UpdateGuestDto) {
+    return db.guests.update({
+      where: { guest_id: id },
       data: {
-        email: data.email,
-        phone: data.phone,
-        password: data.password,
-        full_name: data.full_name,
+        ...dto,
+        last_updated: new Date(),
       },
     });
   }

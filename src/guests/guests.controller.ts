@@ -8,52 +8,54 @@ import {
   Body,
 } from '@nestjs/common';
 import { GuestsService } from './guests.service';
+import { UpdateGuestDto } from './update-guest.dto';
+import { CreateGuestDto } from './create-guest.dto';
 
-@Controller('users')
+@Controller('guests')
 export class GuestsController {
   constructor(private readonly service: GuestsService) {}
 
-  @Get()
-  getAll() {
-    return this.service.getAll();
+  @Get('event/:eventId')
+  getAllByEvent(@Param('eventId') eventId: string) {
+    return this.service.getAllByEvent(Number(eventId));
   }
-
   @Get('search')
   search(@Query('name') name: string) {
-    return this.service.search(name);
+    return this.service.search(name ?? '');
+  }
+
+  @Get('phone/:phone')
+  findGuestByPhone(@Param('phone') phone: string) {
+    return this.service.findGuestByPhone(phone);
   }
 
   @Get(':id')
-  getById(@Param('id') id: string) {
-    return this.service.getById(Number(id));
+  getGuestById(@Param('id') id: string) {
+    return this.service.geGuestById(Number(id));
   }
 
-  @Post('addNewUser')
-  create(
-    @Body()
-    body: {
-      full_name: string;
-      phone: string;
-      email: string;
-      password: string;
-    },
+  @Get('count/type')
+  countGuestsByType(
+    @Query('eventId') eventId: string,
+    @Query('type') type: string,
   ) {
-    console.log(body);
-
-    return this.service.create(body);
+    return this.service.countGuestsByType(Number(eventId), Number(type));
   }
 
-  @Patch('updateUser/:id')
-  update(
-    @Param('id') id: string,
-    @Body()
-    body: Partial<{
-      full_name: string;
-      phone: string;
-      email: string;
-      password: string;
-    }>,
-  ) {
-    return this.service.update(Number(id), body);
+  @Get('count/total/:eventId')
+  countTotalGuests(@Param('eventId') eventId: string) {
+    return this.service.countTotalGuests(Number(eventId));
+  }
+
+  @Post('create')
+  create(@Body() dto: CreateGuestDto) {
+    console.log(dto);
+
+    return this.service.create(dto);
+  }
+
+  @Patch('create/:id')
+  update(@Param('id') id: string, @Body() dto: UpdateGuestDto) {
+    return this.service.update(Number(id), dto);
   }
 }

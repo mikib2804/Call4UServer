@@ -24,6 +24,24 @@ export class EventsService {
       throw new InternalServerErrorException(err.message);
     }
   }
+  async getAllbyUserId(userId: number) {
+    try {
+      return await db.events.findMany({
+        where: {
+          user_id: Number(userId),
+        },
+        include: {
+          //   Entity: true,
+          EventTypes: true,
+          //   Users: true,
+          //   Guests: true,
+          //   MessageProfiles: true,
+        },
+      });
+    } catch (err) {
+      throw new InternalServerErrorException(err.message);
+    }
+  }
 
   async getAllEventsType() {
     try {
@@ -45,9 +63,7 @@ export class EventsService {
           MessageProfiles: true,
         },
       });
-
       if (!event) throw new NotFoundException(`Event ID ${id} not found`);
-
       return event;
     } catch (err) {
       throw new InternalServerErrorException(err.message);

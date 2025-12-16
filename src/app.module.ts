@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { UsersModule } from './users/user.module';
 import { AuthModule } from './auth/auth.module';
 import { EventsModule } from './events/event.module';
+import { GuestModule } from './guests/guests.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { EventsModule } from './events/event.module';
     UsersModule,
     AuthModule,
     EventsModule,
+    GuestModule,
   ],
 })
 export class AppModule {}

@@ -7,4 +7,4 @@ import { GuestsController } from './guests.controller';
   providers: [GuestsService],
   exports: [GuestsService],
 })
-export class UsersModule {}
+export class GuestModule {}

@@ -17,6 +17,10 @@ export class EventController {
   getAll() {
     return this.service.getAll();
   }
+  @Get('byUser/:id')
+  getAllByUserId(@Param('id') userId: number) {
+    return this.service.getAllbyUserId(userId);
+  }
 
   @Get('search')
   search(@Query('name') name: string) {
