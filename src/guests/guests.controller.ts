@@ -41,6 +41,10 @@ export class GuestsController {
   ) {
     return this.service.countGuestsByType(Number(eventId), Number(type));
   }
+  @Get('countByEvent/:eventId')
+  countByEvent(@Query('eventId') eventId: string) {
+    return this.service.countByEvent(Number(eventId));
+  }
 
   @Get('count/total/:eventId')
   countTotalGuests(@Param('eventId') eventId: string) {

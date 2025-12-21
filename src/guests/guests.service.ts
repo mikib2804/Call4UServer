@@ -62,7 +62,26 @@ export class GuestsService {
         response_status_id: type,
         ...countField,
       },
+      select: {
+        response_status_id: true,
+      },
     });
+  }
+  async countByEvent(eventId: number) {
+    const allTypes = await db.responseTypes.findMany();
+
+    const results = await Promise.all(
+      allTypes.map(async (item, _) => {
+        const count = await this.countGuestsByType(eventId, item.id);
+        return {
+          responseTypeId: item.id,
+          resName: item.typeName,
+          count,
+        };
+      }),
+    );
+
+    return results;
   }
   async countTotalGuests(eventId: number) {
     const guests = await db.guests.findMany({

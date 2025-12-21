@@ -53,7 +53,7 @@ model Events {
 }
 
 model Guests {
-  guest_id           Int             @id @default(autoincrement())
+  guest_id           Int              @id @default(autoincrement())
   event_id           Int?
   relation           String?
   phone              String?
@@ -64,9 +64,12 @@ model Guests {
   last_updated       DateTime?
   first_name         String?
   last_name          String?
-  response_status_id Int?            @default(4)
+  response_status_id Int?             @default(4)
+  invited_by_name    String?
+  invited_by_type_id Int?
   GuestMessages      GuestMessages[]
-  Events             Events?         @relation(fields: [event_id], references: [event_id])
+  Events             Events?          @relation(fields: [event_id], references: [event_id])
+  Invited_by_type    Invited_by_type? @relation(fields: [invited_by_type_id], references: [id], map: "Guests_invited_by_type_fkey")
 }
 
 model MessageProfiles {
@@ -128,4 +131,13 @@ model Entity {
 model responseTypes {
   id       Int     @id @default(autoincrement())
   typeName String? @db.VarChar(255)
+}
+
+model Invited_by_type {
+  id       Int      @id @default(autoincrement())
+  name     String
+  enable   Boolean  @default(true)
+  category Int?
+  happy    String?
+  Guests   Guests[]
 }
