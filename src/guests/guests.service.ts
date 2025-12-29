@@ -7,7 +7,19 @@ import { UpdateGuestDto } from './update-guest.dto';
 @Injectable()
 export class GuestsService {
   getAllByEvent(id: number) {
-    return db.guests.findMany({ where: { event_id: id } });
+    return db.guests.findMany({
+      where: { event_id: id },
+      select: {
+        guest_id: true,
+        first_name: true,
+        last_name: true,
+        phone: true,
+        relation: true,
+        estimated_guests: true,
+        actual_guests: true,
+        response_status_id: true,
+      },
+    });
   }
 
   search(name: string) {
@@ -51,25 +63,17 @@ export class GuestsService {
     });
   }
 
-  countGuestsByType(eventId: number, type: number) {
-    const countField =
-      type === 4 || type === 3
-        ? { estimated_guests: { gt: 0 } }
-        : { actual_guests: { gt: 0 } };
-    return db.guests.count({
+  async countGuestsByType(eventId: number, type: number) {
+    const byType = await db.guests.count({
       where: {
         event_id: eventId,
         response_status_id: type,
-        ...countField,
-      },
-      select: {
-        response_status_id: true,
       },
     });
+    return byType;
   }
   async countByEvent(eventId: number) {
     const allTypes = await db.responseTypes.findMany();
-
     const results = await Promise.all(
       allTypes.map(async (item, _) => {
         const count = await this.countGuestsByType(eventId, item.id);
@@ -80,8 +84,8 @@ export class GuestsService {
         };
       }),
     );
-
-    return results;
+    const total = await this.countTotalGuests(eventId);
+    return { results, total };
   }
   async countTotalGuests(eventId: number) {
     const guests = await db.guests.findMany({
@@ -91,13 +95,12 @@ export class GuestsService {
         actual_guests: true,
       },
     });
-    let total = 0;
-    for (const g of guests) {
-      const est = g.estimated_guests ?? 0;
-      const act = g.actual_guests ?? 0;
-      const value = est > act ? act : est;
-      total += value;
-    }
+    const total = guests.reduce((sum, guest) => {
+      const est = guest.estimated_guests ?? 0;
+      const act = guest.actual_guests ?? 0;
+      return sum + Math.min(est, act);
+    }, 0);
+
     return total;
   }
 
