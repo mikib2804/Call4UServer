@@ -107,11 +107,11 @@ export class GuestsService {
   async create(dto: CreateGuestDto) {
     return db.guests.create({
       data: {
-        event_id: dto.event_id,
+        event_id: Number(dto.event_id),
         relation: dto.relation,
         phone: dto.phone,
-        estimated_guests: dto.estimated_guests,
-        actual_guests: dto.actual_guests,
+        estimated_guests: Number(dto.estimated_guests),
+        actual_guests: Number(dto.actual_guests),
         custom_message: dto.custom_message,
         first_name: dto.first_name,
         last_name: dto.last_name,

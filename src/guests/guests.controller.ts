@@ -58,7 +58,7 @@ export class GuestsController {
     return this.service.create(dto);
   }
 
-  @Patch('create/:id')
+  @Patch(':id')
   update(@Param('id') id: string, @Body() dto: UpdateGuestDto) {
     return this.service.update(Number(id), dto);
   }
