@@ -4,6 +4,7 @@ import { UsersModule } from './users/user.module';
 import { AuthModule } from './auth/auth.module';
 import { EventsModule } from './events/event.module';
 import { GuestModule } from './guests/guests.module';
+import { MessageModule } from './messages/message.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { GuestModule } from './guests/guests.module';
     AuthModule,
     EventsModule,
     GuestModule,
+    MessageModule,
   ],
 })
 export class AppModule {}
