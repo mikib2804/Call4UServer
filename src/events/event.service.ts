@@ -55,13 +55,13 @@ export class EventsService {
     try {
       const event = await db.events.findUnique({
         where: { event_id: id },
-        include: {
-          Entity: true,
-          EventTypes: true,
-          Users: true,
-          Guests: true,
-          MessageProfiles: true,
-        },
+        // include: {
+        //   Entity: true,
+        //   EventTypes: true,
+        //   Users: true,
+        //   Guests: true,
+        //   MessageProfiles: true,
+        // },
       });
       if (!event) throw new NotFoundException(`Event ID ${id} not found`);
       return event;
