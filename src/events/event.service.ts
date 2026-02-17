@@ -45,7 +45,13 @@ export class EventsService {
 
   async getAllEventsType() {
     try {
-      return await db.eventTypes.findMany();
+      const events = await db.eventTypes.findMany();
+      return events.map((event) => ({
+        ...event,
+        first_time_name: event.first_time_name ?? '',
+        second_time_name: event.second_time_name ?? '',
+        priority_entity: event.priority_entity ?? '',
+      }));
     } catch (err) {
       throw new InternalServerErrorException(err.message);
     }
