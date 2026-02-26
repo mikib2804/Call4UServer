@@ -35,6 +35,10 @@ export class EventController {
   getById(@Param('id') id: string) {
     return this.service.getById(Number(id));
   }
+  @Get('SubHostsById/:id')
+  getSubHosts(@Param('id') id: string) {
+    return this.service.getSubHosts(Number(id));
+  }
 
   @Post('create')
   create(@Body() body: { event: CreateEventDto; entity: CreateEntityDto }) {

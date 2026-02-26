@@ -102,7 +102,6 @@ export class EventsService {
           data: {
             event_id: newEvent.event_id,
             entities_names: entityInfo.entities_names,
-            side: entityInfo.side,
           },
         });
 
@@ -129,6 +128,21 @@ export class EventsService {
     } catch (err: any) {
       if (err.code === 'P2025') {
         throw new NotFoundException(`Event ID ${id} not found`);
+      }
+      throw new InternalServerErrorException(err.message);
+    }
+  }
+  async getSubHosts(id: number) {
+    try {
+      const subHosts = await db.sub_hosts.findMany({
+        where: { eventTypes_id: id },
+      });
+      console.log(subHosts);
+
+      return subHosts;
+    } catch (err: any) {
+      if (err.code === 'P2025') {
+        throw new NotFoundException(`Sub Hosts ID ${id} not found`);
       }
       throw new InternalServerErrorException(err.message);
     }

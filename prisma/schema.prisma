@@ -20,12 +20,14 @@ model Users {
 }
 
 model EventTypes {
-  event_type_id    Int      @id @default(autoincrement())
+  event_type_id    Int         @id @default(autoincrement())
   name             String?
   first_time_name  String?
   second_time_name String?
   priority_entity  String?
+  limit_of_entity  Int?        @default(10)
   Events           Events[]
+  sub_hosts        sub_hosts[]
 }
 
 model Events {
@@ -124,7 +126,6 @@ model Entity {
   entity_id      Int     @id @default(autoincrement())
   event_id       Int?
   entities_names String?
-  side           String?
   Events         Events? @relation(fields: [event_id], references: [event_id])
 }
 
@@ -140,4 +141,11 @@ model Invited_by_type {
   category Int?
   happy    String?
   Guests   Guests[]
+}
+
+model sub_hosts {
+  id            Int        @id @default(autoincrement())
+  eventTypes_id Int
+  title         String
+  EventTypes    EventTypes @relation(fields: [eventTypes_id], references: [event_type_id], onDelete: SetNull, onUpdate: SetNull, map: "sub_hosts_relation_eventTypes")
 }
