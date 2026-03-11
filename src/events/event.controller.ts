@@ -7,6 +7,7 @@ import {
   Patch,
   Body,
 } from '@nestjs/common';
+import { EntityT } from '../types/EntityT';
 import { EventsService } from './event.service';
 import { CreateEntityDto, CreateEventDto } from './event-create.dto';
 
@@ -41,7 +42,7 @@ export class EventController {
   }
 
   @Post('create')
-  create(@Body() body: { event: CreateEventDto; entity: CreateEntityDto }) {
+  create(@Body() body: { event: CreateEventDto; entity: EntityT[] }) {
     return this.service.create(body.event, body.entity);
   }
 

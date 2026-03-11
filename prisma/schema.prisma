@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // url      = env("DATABASE_URL")
 }
 
 model Users {
@@ -123,10 +123,12 @@ model Employees {
 }
 
 model Entity {
-  entity_id      Int     @id @default(autoincrement())
+  entity_id      Int        @id @default(autoincrement())
   event_id       Int?
-  entities_names String?
-  Events         Events? @relation(fields: [event_id], references: [event_id])
+  sub_hosts_name String?
+  sub_hosts_id   Int?
+  Events         Events?    @relation(fields: [event_id], references: [event_id])
+  sub_hosts      sub_hosts? @relation(fields: [sub_hosts_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model responseTypes {
@@ -147,5 +149,6 @@ model sub_hosts {
   id            Int        @id @default(autoincrement())
   eventTypes_id Int
   title         String
+  Entity        Entity[]
   EventTypes    EventTypes @relation(fields: [eventTypes_id], references: [event_type_id], onDelete: SetNull, onUpdate: SetNull, map: "sub_hosts_relation_eventTypes")
 }

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { db } from 'src/db';
 import { CreateEntityDto, CreateEventDto } from './event-create.dto';
+import { EntityT } from 'src/types/EntityT';
 
 @Injectable()
 export class EventsService {
@@ -90,22 +91,61 @@ export class EventsService {
       throw new InternalServerErrorException(err.message);
     }
   }
+  // async create(data: CreateEventDto, entityInfo: EntityT) {
+  //   try {
+  //     console.log(data, entityInfo);
 
-  async create(data: CreateEventDto, entityInfo: CreateEntityDto) {
+  //     // Create the main event
+  //     const newEvent = await db.events.create({ data });
+
+  //     // If no entities to create, return the event as is
+  //     if (!newEvent.event_id || !newEvent.has_entities) {
+  //       return newEvent;
+  //     }
+  //     try {
+  //       // Create related Entity
+  //       const createdEntity = await db.entity.create({
+  //         data: {
+  //           event_id: newEvent.event_id,
+  //           sub_hosts_name: entityInfo.sub_hosts_name,
+  //           sub_hosts_id: newEvent.event_type_id,
+  //         },
+  //       });
+  //       // Return event with related Entity
+  //       return { ...newEvent, Entity: [createdEntity] };
+  //     } catch (err: any) {
+  //       if (err.code === 'P2003') {
+  //         throw new BadRequestException(
+  //           `Foreign key failed: event_id ${newEvent.event_id} does not exist`,
+  //         );
+  //       }
+  //       throw err;
+  //     }
+  //   } catch (err: any) {
+  //     throw new InternalServerErrorException(err.message);
+  //   }
+  // }
+  async create(data: CreateEventDto, entityInfo: EntityT[]) {
     try {
+      console.log(data, entityInfo);
       const newEvent = await db.events.create({ data });
-      if (!newEvent.event_id || !newEvent.has_entities) {
+      if (!newEvent.event_id || !newEvent.has_entities || !entityInfo?.length) {
         return newEvent;
       }
       try {
-        const createdEntity = await db.entity.create({
-          data: {
-            event_id: newEvent.event_id,
-            entities_names: entityInfo.entities_names,
-          },
-        });
+        const createdEntities = await Promise.all(
+          entityInfo.map((subHost) =>
+            db.entity.create({
+              data: {
+                event_id: newEvent.event_id,
+                sub_hosts_name: subHost.sub_hosts_name,
+                sub_hosts_id: newEvent.event_type_id,
+              },
+            }),
+          ),
+        );
 
-        return { ...newEvent, entity: createdEntity };
+        return { ...newEvent, Entity: createdEntities };
       } catch (err: any) {
         if (err.code === 'P2003') {
           throw new BadRequestException(
@@ -114,7 +154,7 @@ export class EventsService {
         }
         throw err;
       }
-    } catch (err) {
+    } catch (err: any) {
       throw new InternalServerErrorException(err.message);
     }
   }

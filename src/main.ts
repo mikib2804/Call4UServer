@@ -7,7 +7,7 @@ async function bootstrap() {
   const port = process.env.PORT || 4000;
   app.use(
     cors({
-      origin: 'http://localhost:3000',
+      origin: ['http://localhost:3000', 'http://ProdShit'],
       credentials: true,
     }),
   );
