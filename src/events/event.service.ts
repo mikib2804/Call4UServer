@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { db } from 'src/db';
 import { CreateEntityDto, CreateEventDto } from './event-create.dto';
-import { EntityT } from 'src/types/EntityT';
+import { EntityT } from '../types/EntityT';
 
 @Injectable()
 export class EventsService {
@@ -91,28 +91,28 @@ export class EventsService {
       throw new InternalServerErrorException(err.message);
     }
   }
-  // async create(data: CreateEventDto, entityInfo: EntityT) {
+
+  // async create(data: CreateEventDto, entityInfo: EntityT[]) {
   //   try {
   //     console.log(data, entityInfo);
-
-  //     // Create the main event
   //     const newEvent = await db.events.create({ data });
-
-  //     // If no entities to create, return the event as is
-  //     if (!newEvent.event_id || !newEvent.has_entities) {
+  //     if (!newEvent.event_id || !newEvent.has_entities || !entityInfo?.length) {
   //       return newEvent;
   //     }
   //     try {
-  //       // Create related Entity
-  //       const createdEntity = await db.entity.create({
-  //         data: {
-  //           event_id: newEvent.event_id,
-  //           sub_hosts_name: entityInfo.sub_hosts_name,
-  //           sub_hosts_id: newEvent.event_type_id,
-  //         },
-  //       });
-  //       // Return event with related Entity
-  //       return { ...newEvent, Entity: [createdEntity] };
+  //       const createdEntities = await Promise.all(
+  //         entityInfo.map((subHost) =>
+  //           db.entity.create({
+  //             data: {
+  //               event_id: newEvent.event_id,
+  //               sub_hosts_name: subHost.sub_hosts_name,
+  //               sub_hosts_id: newEvent.event_type_id,
+  //             },
+  //           }),
+  //         ),
+  //       );
+
+  //       return { ...newEvent, Entity: createdEntities };
   //     } catch (err: any) {
   //       if (err.code === 'P2003') {
   //         throw new BadRequestException(
@@ -125,36 +125,62 @@ export class EventsService {
   //     throw new InternalServerErrorException(err.message);
   //   }
   // }
+
+  async createEventEntities(event_id: number, entityInfo: EntityT[]) {
+    if (!entityInfo?.length) return [];
+
+    const createdEntities = await Promise.all(
+      entityInfo.map((subHost) =>
+        db.entity.create({
+          data: {
+            event_id,
+            sub_hosts_name: subHost.sub_hosts_name,
+            sub_hosts_id: subHost.sub_hosts_id,
+          },
+        }),
+      ),
+    );
+
+    return createdEntities;
+  }
   async create(data: CreateEventDto, entityInfo: EntityT[]) {
     try {
-      console.log(data, entityInfo);
-      const newEvent = await db.events.create({ data });
-      if (!newEvent.event_id || !newEvent.has_entities || !entityInfo?.length) {
+      const eventTypeId = data.eventTypes?.event_type_id ?? data.event_type_id;
+      const eventData: any = {
+        user_id: data.user_id,
+        event_type_id: eventTypeId,
+        event_date: data.event_date ? new Date(data.event_date) : undefined,
+        gathering_time: data.gathering_time
+          ? new Date(data.gathering_time)
+          : undefined,
+        starts_at: data.starts_at ? new Date(data.starts_at) : undefined,
+        hall_name: data.hall_name,
+        hall_address: data.hall_address,
+        hall_nav_link: data.hall_nav_link,
+        show_hebrew_date: data.show_hebrew_date,
+        main_color: data.main_color,
+        image_url: data.image_url,
+        has_entities: entityInfo?.length > 0,
+        num_entity_pairss: entityInfo?.length,
+        full_name_invitation: data.full_name_invitation,
+        created_at: new Date(),
+      };
+      const newEvent = await db.events.create({ data: eventData });
+      if (!newEvent.event_id || !entityInfo?.length) {
         return newEvent;
       }
-      try {
-        const createdEntities = await Promise.all(
-          entityInfo.map((subHost) =>
-            db.entity.create({
-              data: {
-                event_id: newEvent.event_id,
-                sub_hosts_name: subHost.sub_hosts_name,
-                sub_hosts_id: newEvent.event_type_id,
-              },
-            }),
-          ),
-        );
-
-        return { ...newEvent, Entity: createdEntities };
-      } catch (err: any) {
-        if (err.code === 'P2003') {
-          throw new BadRequestException(
-            `Foreign key failed: event_id ${newEvent.event_id} does not exist`,
-          );
-        }
-        throw err;
-      }
+      const createdEntities = await this.createEventEntities(
+        newEvent.event_id,
+        entityInfo,
+      );
+      return { ...newEvent, Entity: createdEntities };
     } catch (err: any) {
+      if (err.code === 'P2003') {
+        // Prisma foreign key error
+        throw new BadRequestException(
+          `Foreign key failed: event_id ${data.event_type_id} or sub_hosts_id invalid`,
+        );
+      }
       throw new InternalServerErrorException(err.message);
     }
   }
