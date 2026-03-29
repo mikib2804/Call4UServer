@@ -92,40 +92,6 @@ export class EventsService {
     }
   }
 
-  // async create(data: CreateEventDto, entityInfo: EntityT[]) {
-  //   try {
-  //     console.log(data, entityInfo);
-  //     const newEvent = await db.events.create({ data });
-  //     if (!newEvent.event_id || !newEvent.has_entities || !entityInfo?.length) {
-  //       return newEvent;
-  //     }
-  //     try {
-  //       const createdEntities = await Promise.all(
-  //         entityInfo.map((subHost) =>
-  //           db.entity.create({
-  //             data: {
-  //               event_id: newEvent.event_id,
-  //               sub_hosts_name: subHost.sub_hosts_name,
-  //               sub_hosts_id: newEvent.event_type_id,
-  //             },
-  //           }),
-  //         ),
-  //       );
-
-  //       return { ...newEvent, Entity: createdEntities };
-  //     } catch (err: any) {
-  //       if (err.code === 'P2003') {
-  //         throw new BadRequestException(
-  //           `Foreign key failed: event_id ${newEvent.event_id} does not exist`,
-  //         );
-  //       }
-  //       throw err;
-  //     }
-  //   } catch (err: any) {
-  //     throw new InternalServerErrorException(err.message);
-  //   }
-  // }
-
   async createEventEntities(event_id: number, entityInfo: EntityT[]) {
     if (!entityInfo?.length) return [];
 

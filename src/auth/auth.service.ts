@@ -16,7 +16,20 @@ export class AuthService {
     full_name: string;
     phone: string;
   }) {
-    const user = await this.users.create(body);
+    console.log('service body:', body);
+
+    const { email, password, full_name, phone } = body;
+
+    if (!email || !password) {
+      throw new Error('Missing required fields');
+    }
+
+    const user = await this.users.create({
+      email,
+      password,
+      full_name,
+      phone,
+    });
 
     return this.generateToken(user);
   }
@@ -25,7 +38,7 @@ export class AuthService {
     const user = await this.users.findByEmail(body.email);
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
-    const match = bcrypt.compare(body.password, user.password ?? '');
+    const match = await bcrypt.compare(body.password, user.password ?? '');
     if (!match) throw new UnauthorizedException('Invalid credentials');
 
     return this.generateToken(user);

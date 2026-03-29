@@ -1,0 +1,5 @@
+[llm]
+apiUrl = 'https://api.openai.com/v1'
+model = 'gpt-4o'
+provider = 'openai'
+apiKey = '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'
