@@ -16,6 +16,7 @@ model Users {
   last_login DateTime?
   created_at DateTime? @default(now())
   is_active  Boolean?
+  Approved   Boolean?  @default(false)
   Events     Events[]
 }
 

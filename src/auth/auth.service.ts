@@ -13,13 +13,13 @@ export class AuthService {
   async register(body: {
     email: string;
     password: string;
-    full_name: string;
+    fullName: string;
     phone: string;
   }) {
     console.log('service body:', body);
 
-    const { email, password, full_name, phone } = body;
-
+    const { fullName, email, password, phone } = body;
+    console.log('service body:', email, password, fullName, phone);
     if (!email || !password) {
       throw new Error('Missing required fields');
     }
@@ -27,9 +27,10 @@ export class AuthService {
     const user = await this.users.create({
       email,
       password,
-      full_name,
+      full_name: fullName,
       phone,
     });
+    console.log('user', user);
 
     return this.generateToken(user);
   }
@@ -45,7 +46,7 @@ export class AuthService {
   }
 
   generateToken(user: any) {
-    const payload = { sub: user.id, email: user.email };
+    const payload = { sub: user.user_id, email: user.email };
     return {
       access_token: this.jwt.sign(payload),
       user,
