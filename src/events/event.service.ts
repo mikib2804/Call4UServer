@@ -70,6 +70,8 @@ export class EventsService {
         //   MessageProfiles: true,
         // },
       });
+      console.log(event);
+
       if (!event) throw new NotFoundException(`Event ID ${id} not found`);
       return event;
     } catch (err) {

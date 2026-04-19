@@ -24,15 +24,19 @@ export class AuthService {
       throw new Error('Missing required fields');
     }
 
-    const user = await this.users.create({
-      email,
-      password,
-      full_name: fullName,
-      phone,
-    });
-    console.log('user', user);
+    try {
+      const user = await this.users.create({
+        email,
+        password,
+        full_name: fullName,
+        phone,
+      });
+      console.log('user', user);
 
-    return this.generateToken(user);
+      return { status: 200, ...this.generateToken(user) };
+    } catch (error) {
+      return { status: 500, message: error.message };
+    }
   }
 
   async login(body: { email: string; password: string }) {

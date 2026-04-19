@@ -4,6 +4,7 @@ import cors from 'cors';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { bodyParser: true });
+  // app.setGlobalPrefix('api');
   const port = process.env.PORT || 4000;
   app.use(
     cors({
